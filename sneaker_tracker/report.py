@@ -20,7 +20,7 @@ import subprocess
 import sys
 
 from . import health
-from .rules import CFG, ROOT, SIZES, SOURCES, THRESH, has_size, label, lanes
+from .rules import CFG, ROOT, SIZES, SOURCES, THRESH, has_size, key, label, lanes
 
 OUT = ROOT / "out"
 ORDER = ["Air Max 90/95/97", "Air Max", "Jordan", "Air Force 1", "Dunk", "Killshot", "Onitsuka Tiger"]
@@ -167,12 +167,17 @@ def card_notes(p):
     return "".join(f'<p class="warn">{n}</p>' for n in notes)
 
 
+def card_key(k):
+    """Stable id for a shoe across days (style code, else URL): the swipe choices are stored under it."""
+    return hashlib.sha1(str(k).encode()).hexdigest()[:16]
+
+
 def deal_card(g, assets, new_urls):
     p = g[0]
     is_new = p["url"] in new_urls
     new = '<span class="new">NEW</span>' if is_new else ""
     also = "".join(f'<li><a href="{esc(o["url"])}" target="_blank" rel="noopener">{esc(label(o["source"]))}</a> {money(o["price"])}</li>' for o in g[1:])
-    return f"""<article class="card{' is-new' if is_new else ''}">{photo(assets, p.get("image"))}<div class="body">
+    return f"""<article class="card{' is-new' if is_new else ''}" data-k="{card_key(key(p))}">{photo(assets, p.get("image"))}<div class="body">
 <div class="row"><h3>{esc(p["name"])}</h3><span class="badge">-{p["eff_pct"]}%</span></div>{new}
 <div class="price"><b>{money(p["price"])}</b><s>{money(p["eff_rrp"])}</s></div>
 <div class="chips">{chips(p)}</div>{card_notes(p)}
@@ -234,7 +239,7 @@ def render(snap, recent, assets):
 
     def aj2_card(p, chip_html):
         new = '<span class="new">NEW</span>' if p in new_aj2 else ""
-        return f"""<article class="card{' is-new' if new else ''}">{photo(assets, p.get("image"))}<div class="body"><h3>{esc(p["name"])}</h3>{new}
+        return f"""<article class="card{' is-new' if new else ''}" data-k="{card_key(p["url"])}">{photo(assets, p.get("image"))}<div class="body"><h3>{esc(p["name"])}</h3>{new}
 <div class="price"><b>{money(p["price"])}</b></div><div class="chips">{chip_html}</div>
 <div class="src"><span>{esc(label(p["source"]))}</span><a href="{esc(p["url"])}" target="_blank" rel="noopener">View</a></div></div></article>"""
 
@@ -258,10 +263,12 @@ def render(snap, recent, assets):
     elif h["down"]:
         banner = f'<p class="alert">{esc(h["msg"])}.</p>'
     css = (ROOT / "report.css").read_text()
+    js = (ROOT / "swipe.js").read_text()
     page = f"""<title>Sole Ticket</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap">
 <style>{css}</style>
 <div class="wrap">
+<div id="swipebar" class="swipebar" hidden></div>
 <header class="mast"><div><div class="eyebrow">UK sneaker deal tracker</div><h1>Sole&nbsp;Ticket</h1></div>
 <div class="meta"><div><b>{nice}</b> · UK {SIZES[0]} / {SIZES[1]}</div><div>{len(cl)} live deals ({len(new_urls)} new) · {len(cc) + len(rows)} to check · {aj_total} Air Jordan 2</div><div>{h["up"]} of {h["counted"]} sources up</div></div></header>
 {banner}
@@ -279,7 +286,8 @@ def render(snap, recent, assets):
 <section><div class="sh"><h2>Coverage</h2><span class="count">{h["up"]}/{h["counted"]}</span></div>
 <div class="scroll"><table><thead><tr><th>Source</th><th class="n">Pages ok</th><th class="n">Items</th><th>Stock data</th><th>Status</th></tr></thead><tbody>{coverage_rows(h)}</tbody></table></div>
 <p class="note">Schuh and StockX block automated browsers and are listed as blocked every day (not counted). Items are adult men's styles only.</p></section>
-</div>"""
+</div>
+<script>{js}</script>"""
     return page, summary
 
 

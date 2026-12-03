@@ -4,7 +4,9 @@ from bs4 import BeautifulSoup
 from .common import classify, fetch_html, num
 
 BASE = "https://www.vinted.co.uk"
-ALT = re.compile(r"^(?P<title>.*?), Brand: (?P<brand>.*?), Condition: (?P<cond>.*?), Size: (?P<size>.*?), (?P<price>[\d.,]+) £", re.S)
+# Alt text is "<title>, brand: X, condition: Y, size: Z, <price> £, <price incl. buyer protection> £"
+# (capitalised "Brand:/Condition:/Size:" and a single price before 2 Dec 2026), so the match is case-insensitive.
+ALT = re.compile(r"^(?P<title>.*?), brand: (?P<brand>.*?), condition: (?P<cond>.*?), size: (?P<size>.*?), (?P<price>[\d.,]+) £", re.S | re.I)
 
 
 def parse_list(html):

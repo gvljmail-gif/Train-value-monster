@@ -156,6 +156,14 @@ def check_rules():
         assert ref_for({"name": name, "line": classify(name)}) == want, (name, ref_for({"name": name, "line": None}))
 
 
+def check_vinted():
+    from .scrapers import vinted
+    html = ('<div data-testid="product-item-id-1"><a href="/items/1-aj2?x=1"></a><img data-testid="product-item-id-1--image--img" '
+            'src="i.jpg" alt="Air Jordan 2 retros, brand: Jordan, condition: Very good, size: 9, 34.25 £, 36.66 £"></div>')
+    r = vinted.parse_list(html)
+    assert len(r) == 1 and r[0]["price"] == 34.25 and r[0]["size"] == "9" and r[0]["line"] == "Air Jordan 2" and r[0]["url"].endswith("/items/1-aj2"), r
+
+
 def check_health():
     base = {("jd", "q"): 30, ("nike", "killshot"): 0}
     row = lambda src, url, http, n: {"source": src, "url": url, "http": http, "items": n}

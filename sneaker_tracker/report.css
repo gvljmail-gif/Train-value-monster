@@ -46,3 +46,19 @@ tbody tr:last-child td{border-bottom:none}
 .st{font-family:var(--mono);font-size:.7rem;text-transform:uppercase;border-radius:4px;padding:1px 6px;border:1px solid var(--line)}
 .st.ok{color:var(--good);border-color:var(--good)}.st.part{color:var(--warn-ink);background:var(--warn-bg)}.st.bad{color:var(--bad);border-color:var(--bad)}
 @media (prefers-reduced-motion:no-preference){.card{transition:border-color .15s}.card:hover{border-color:var(--accent)}}
+/* Swipe: left = hide, right = save. Choices live in the artifact db, keyed by data-k. */
+.card{position:relative;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.card.drag{transition:none;cursor:grabbing}.card.back{transition:transform .2s,opacity .2s}
+.card.gone{display:none}.card.saved{border-color:var(--good)}
+.card .stamp{position:absolute;top:14px;font-family:var(--display);font-size:1.3rem;border:3px solid;border-radius:8px;padding:2px 10px;opacity:0;z-index:2;pointer-events:none;background:var(--paper)}
+.card .stamp.no{left:14px;color:var(--bad);transform:rotate(-8deg)}.card .stamp.yes{right:14px;color:var(--good);transform:rotate(8deg)}
+.acts{position:absolute;top:8px;right:8px;display:flex;gap:6px;z-index:3}
+.acts button{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--paper);color:var(--ink);font-size:1rem;cursor:pointer;line-height:1}
+.acts button:hover,.acts button:focus-visible{border-color:var(--accent);outline:none}
+.card.saved .acts .sv{color:var(--good);border-color:var(--good)}
+.swipebar{position:sticky;top:0;z-index:10;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;background:var(--bg);border-bottom:1px solid var(--line);padding:8px 0;margin-bottom:12px;font-family:var(--mono);font-size:.78rem;color:var(--ink-soft)}
+.swipebar button,.toast button{font:inherit;background:var(--tag);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:4px 10px;cursor:pointer}
+.swipebar button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:20;background:var(--ink);color:var(--bg);font-family:var(--mono);font-size:.8rem;padding:8px 14px;border-radius:8px;display:flex;gap:12px;align-items:center}
+.toast button{background:transparent;color:var(--bg);border-color:var(--bg)}
+.hint{font-family:var(--mono);font-size:.74rem;color:var(--ink-soft)}
