@@ -285,7 +285,7 @@ def render(snap, recent, assets):
 <div class="scroll"><table><thead><tr><th>GOAT reference</th><th class="n">Lowest ask (USD)</th><th class="n">Retail (USD)</th></tr></thead><tbody>{goat_rows}</tbody></table></div></section>
 <section><div class="sh"><h2>Coverage</h2><span class="count">{h["up"]}/{h["counted"]}</span></div>
 <div class="scroll"><table><thead><tr><th>Source</th><th class="n">Pages ok</th><th class="n">Items</th><th>Stock data</th><th>Status</th></tr></thead><tbody>{coverage_rows(h)}</tbody></table></div>
-<p class="note">Schuh and StockX block automated browsers and are listed as blocked every day (not counted). Items are adult men's styles only.</p></section>
+<p class="note">Schuh, StockX, size? and Footpatrol sit behind Cloudflare challenges for automated browsers and are not counted; the tracker still tries size? and Footpatrol daily, so any items they return are shown. Items are adult men's styles only.</p></section>
 </div>
 <script>{js}</script>"""
     return page, summary

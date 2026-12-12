@@ -182,7 +182,7 @@ def check_health():
 def check_alerts():
     """A problem alerts once, then again only after alert_repeat_days while it lasts."""
     def snap(date, size_items, alerts=None):
-        cov = [{"source": "size", "url": "s", "http": 200 if size_items else 403, "items": size_items},
+        cov = [{"source": "jd", "url": "s", "http": 200 if size_items else 403, "items": size_items},
                {"source": "end", "url": "e", "http": 200, "items": 50}]
         return {"date": date, "coverage": cov, **({"alerts": alerts} if alerts is not None else {})}
     with tempfile.TemporaryDirectory() as tmp, mock.patch.object(health, "ROOT", pathlib.Path(tmp)), \
@@ -194,16 +194,16 @@ def check_alerts():
         write(snap("2026-11-01", 60))
         health._snapshots.cache_clear()
         h = today("2026-11-02")
-        assert h["degraded"] and h["alerts"] == ["down:size"] and h["issues"]
+        assert h["degraded"] and h["alerts"] == ["down:jd"] and h["issues"]
         write(snap("2026-11-02", 0, h["alerts"]))
         for d in ("2026-11-03", "2026-11-08"):  # still down: shown, not re-alerted
             health._snapshots.cache_clear()
             h = today(d)
-            assert not h["degraded"] and h["issues"] and "size? down" in h["msg"], (d, h)
+            assert not h["degraded"] and h["issues"] and "JD Sports down" in h["msg"], (d, h)
             write(snap(d, 0, h["alerts"]))
         health._snapshots.cache_clear()
         h = today("2026-11-09")  # a week after the first alert: reminded
-        assert h["degraded"] and h["alerts"] == ["down:size"], h
+        assert h["degraded"] and h["alerts"] == ["down:jd"], h
     health._snapshots.cache_clear()
 
 
